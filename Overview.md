@@ -14,11 +14,11 @@ The purpose of the lexer (short for "lexical analyzer", also known as "tokenizer
 
 The biggest part of the code related to the lexer can be found in `src/Lexer.php`. The entire implementation is done in one class that exposes one method `lex($str)` which is used for tokenizing the given string, which may be a native string or an instance of `UtfString`.
 
-UTF-8 strings that are not instance of `UtfString` may still be parsed mostly correct since all keywords that are used for identifying structures are completely ASCII strings. __NOTE__: Token's positions might be inaccurate if the strings contains multi-byte character and is not an instance of `UtfString`.
+UTF-8 strings that are not instance of `UtfString` may still be parsed mostly correct since all keywords that are used for identifying structures are completely ASCII strings. __NOTE__: Token's positions might be inaccurate if the string contains multi-byte character and is not an instance of `UtfString`.
 
-To tokenize string, a `Lexer` instance will loop through all characters of the string and try finding structures based on some rules. Every time a structure has been found, a new `Token` instance is created and added to the tokens array `Lexer::$tokens`. At the end, an additional token of type `Token::$TYPE_END` is added to mark the end of statement. Unrecognized structure are of type `Token::$TYPE_NONE`.
+To tokenize string, a `Lexer` instance will loop through all characters of the string and try finding structures based on some rules. Every time a structure has been found, a new `Token` instance is created and added to the tokens array `Lexer::$tokens`. At the end, an additional token of type `Token::$TYPE_END` is added to mark the end of the query. Unrecognized structure are of type `Token::$TYPE_NONE`.
 
-Sometimes, some parse rules might conflict and this is the reason why an array which defines the order in which the rules are applied has been defined (`Token::$PARSER_METHODS`). For each character, each method is called until one of them returns a valid `Token` instance. For more information about conflicts, please refer to the code.
+Sometimes, some parse rules might conflict and this is the reason why an array which defines the order in which the rules are applied has been defined (`Token::$PARSER_METHODS`). For each character, each method is called until one of them returns a valid `Token` instance. For more information about conflicts, please check the comments in code.
 
 Depending on the `Context` used, the parsing might differ from version to version or from server to server. Multiple `Context`s will be implemented as soon as possible.
 
@@ -34,7 +34,7 @@ The parser's output is the final product of analysis.
 
 The implementation of the parser looks a lot with the implementation of the lexer, but this time, the unit that is being processed is no longer a single character, but a token. For each token, an appropriate class is found (which is an extension of class `Statement`). Those classes are only defined for statement types (e.g. `SELECT`, `INSERT`, etc.).
 
-The `Statement` class has a `parse` method which is meant to continue the work of the `Parser`. It does exactly the same thing as the `Statement::parse()` method, but on a lower level, parsing the keywords inside the statement (e.g. `FROM`, `WHERE`, etc.).
+To parse a statement, multiple instances of `Fragment` are used. Those classes have a `parse` method which is meant to parse each keyword inside the statement. It does exactly the same thing as the `Statement::parse()` method, but on a lower level, parsing the keywords inside the statement (e.g. `FROM`, `WHERE`, etc.).
 
 ## UtfString
 
