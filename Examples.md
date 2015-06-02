@@ -1,3 +1,5 @@
+If you want to regenerate parse trees for the queries below, you can find the script that does that [here](https://gist.github.com/udan11/50b717bc3fa3bd075853).
+
 ## `CREATE TABLE` Statements
 
 ```
